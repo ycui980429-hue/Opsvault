@@ -2,6 +2,29 @@
 
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)：新功能 +0.1.0、修复/样式 +0.0.1、不兼容改动 +1.0.0。
 
+## v1.83.1 — 仓库随产品改名
+
+三个 GitHub 仓库已经跟着产品改名：
+
+| 之前 | 现在 |
+|---|---|
+| `CodeShell` | `Opsvault`（安装包与更新说明） |
+| `CodeShell-src` | `Opsvault-src`（源码，私有） |
+| `CodeShell-plugins` | `Opsvault-plugins`（插件源） |
+
+旧地址 GitHub 会**永久重定向**，所以已安装的老版本照常检查更新、插件源也照常拉取，
+不需要手动改任何配置。
+
+这一版把代码里的地址同步到新名，并让老配置自动纠正：
+
+- 应用内「检查更新」的发布页与 `electron-updater` 的发布仓名改用 `Opsvault`；
+- 插件源默认地址改为 `Opsvault-plugins`：老用户配置里存的旧地址读到后**自动纠正**成新地址
+  （`url` 与 `lastGoodUrl` 两处），不用去设置页手动改；
+- 插件源的配置读写统一走应用的数据目录解析（原来直接取 `app.getPath`，纯 Node 环境下会抛异常）。
+
+> 之后新的克隆地址：`https://github.com/ycui980429-hue/Opsvault-src.git`；
+> 安装包下载页：`https://github.com/ycui980429-hue/Opsvault/releases`。
+
 ## v1.83.0 — 回车重连 / 文档重命名 / 文档按机器分类 / 发新指令即结束上一条
 
 ### 终端里敲完 reboot，回车就能接回来
