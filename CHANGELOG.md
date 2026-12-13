@@ -2,6 +2,33 @@
 
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)：新功能 +0.1.0、修复/样式 +0.0.1、不兼容改动 +1.0.0。
 
+## v1.89.0 — 文档是真 Word 了，旧文档直接展开
+
+你反馈「word/文档打开的是一个 html，需要能直接展开」。查下去两层原因：
+
+### 根因：导出的 .docx 其实是 HTML
+
+文档库里那三份 `.docx`，文件头全是 `<!DOCTYPE html>` —— 那是「Word 兼容 HTML」被直接存成了
+`.docx` 扩展名。Word 打开会提示格式不符，我们自己的阅读器（mammoth/jszip）也打不开，
+只能当纯文本，于是你看到的是一堆 HTML。
+
+现在导出的 `export_document` 用 jszip 拼**合法 OOXML 包**（`[Content_Types]` / `_rels` /
+`document.xml` / `styles.xml` / `numbering.xml`）：
+
+- 标题会是真的 Heading 1–6（大纲级别正确）；
+- 列表有真正的 `numbering`（无序圆点 / 有序编号），不是假装缩进的段落；
+- 表格带边框样式；代码块用等宽字体 + 底纹；
+- 万一转换失败，退化回 HTML 但扩展名改成 **`.doc`**（Word 能正常打开的那种），不再拿 `.docx` 骗人。
+
+### 已有的旧文档：现在直接展开
+
+预览侧按**文件头**识别内容：`<!DOCTYPE html>` / `<html` / Word 2003 XML 都按网页渲染
+（插入前仍过白名单清洗），并注明「扩展名是 .docx、但内容是 HTML」。
+四份旧文档点开就是完整排版（标题层级、段落、表格），不会再出现「这份文档无法内置预览」。
+
+上传给 AI 分析走同一套识别：HTML 内容按正文抽取，不再报
+`Can't find end of central directory`。
+
 ## v1.88.0 — 数据库 AI 只按指令查 / SQL 与结果进我的列表 / 会话不再断片 / 假 docx 能看了
 
 ### 数据库助手：SQL 全部落到你的列表
