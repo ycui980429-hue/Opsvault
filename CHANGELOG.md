@@ -25,6 +25,32 @@
 | 未关联登记 | 「从侧栏移除」不再残留分类元数据 |
 | 提示与加载 | 持久化关闭时提示只在侧栏出现一次；结束/清理有进行中状态 |
 
+## v1.105.0 — 真机验证：修掉一个只在真实环境出现的解析 bug
+
+拿一台真实机器（tmux 3.4 + screen）把整条链路跑了一遍，发现一个**只在真实环境**出现的 bug：
+
+开启回显时，tmux 的屏幕重绘序列会插进标记行中间：
+
+```
+OVP-<nonce>-att\x1b[?1049h\x1b[22;0;0tached-tmux
+```
+
+整行精确匹配因此失败，表现是"只看到备用屏、没有 attached 标记"；
+如果 tmux 关了备用屏（`set -g alternate-screen off`），就会被判成"未接入"。
+
+修法：匹配前先剥掉 ANSI 序列（CSI / OSC / 单字符 ESC），只用于协议匹配，不影响界面收到的字节。
+
+### 真机验证结果
+
+| 场景 | 结果 |
+|---|---|
+| 新建会话接入 | `attached(fresh)` + 备用屏 → attached，登记 ✓ |
+| 已存在会话接回 | `attached`（无 fresh）+ 备用屏，画面能看到旧会话输出 ✓ |
+| 已在 tmux 内 | `nested` → attached，但**不登记** ✓ |
+| 结束 tmux 会话 | `killed` → removed；再结束 → not-found ✓ |
+| 结束 screen 会话 | `killed` → removed；再结束 → not-found ✓ |
+| 无 tmux/screen | 由假二进制单测覆盖 → no-backend ✓ |
+
 ## v1.104.0 — 会话持久化：执行级修复
 
 ### 结束会话：只有真的杀成功才算成功
