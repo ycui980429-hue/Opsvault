@@ -5,7 +5,7 @@
   <p>
     <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-3e8bff" />
     <img alt="electron" src="https://img.shields.io/badge/Electron-30-47848f" />
-    <img alt="version" src="https://img.shields.io/badge/version-1.119.0-00b894" />
+    <img alt="version" src="https://img.shields.io/badge/version-1.120.0-00b894" />
     <img alt="license" src="https://img.shields.io/badge/license-Proprietary-lightgrey" />
   </p>
 </div>
@@ -161,7 +161,7 @@ AI 自己规划出任务清单、跑 `df -h` 看分区、用 `du` 定位到具�
 | <img src="assets/screenshots/04-database.png" alt="数据库管理" /> | <img src="assets/screenshots/05-batch-ops.png" alt="批量运维" /> |
 | **数据库独立工作区**<br>10 种库 · 侧栏按功能切换 · 切走再返回保留连接与查询状态 | **批量运维**<br>广播 / 公钥下发 / 跨服直传 / 表同步 |
 | <img src="assets/screenshots/06-cross-transfer.png" alt="SFTP 独立窗口" /> | <img src="assets/screenshots/08-themes.png" alt="外观与主题设置" /> |
-| **SFTP 文件传输窗口**<br>独立窗口不占标签 · 传输面板可拖动 · 与 SSH 并行使用 | **五套外观**<br>深色 / 浅色 / 霓虹 / 暖色深色 / 柔和浅色，另可整体缩放字号 |
+| **SFTP 文件传输窗口**<br>独立窗口不占标签 · 传输面板可拖动 · 与 SSH 并行使用 | **五套外观**<br>深色 / 浅色 / 霓虹 / 暖色深色 / 柔和浅色 / 深海蓝 / 森绿 / 暮紫，另可整体缩放字号 |
 
 ---
 
@@ -235,7 +235,7 @@ AI 能动手，就得有人管得住。这几条是硬约束，不是提示词�
 | **可选驱动** | 商业许可驱动（如达梦 DM8）**应用内按需下载安装**，不随包分发 · 依赖缺失时给出确切目录与原因 |
 | **MCP** | **服务端**：把资产与只读执行能力暴露给外部 agent；**客户端**：接入 Kubernetes / 云厂商 / Prometheus 等外部工具 |
 | **自动更新** | 设置里检查新版本 → 下载 → 下次退出时装；macOS 未签名构建自动降级为「前往下载」 |
-| **外观** | 深色 / 浅色 / **霓虹深色（分色显示）** / **暖色深色（护眼）** / **柔和浅色（纸感）** / 跟随系统 —— **终端配色随主题切换** |
+| **外观** | 深色 / 浅色 / 霓虹深色 / 暖色深色 / 柔和浅色 / **深海蓝** / **森绿** / **暮紫** / 跟随系统 —— **终端配色随主题切换** |
 
 ## 快捷键
 
