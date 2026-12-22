@@ -5,13 +5,13 @@
   <p>
     <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-3e8bff" />
     <img alt="electron" src="https://img.shields.io/badge/Electron-30-47848f" />
-    <img alt="version" src="https://img.shields.io/badge/version-1.118.2-00b894" />
+    <img alt="version" src="https://img.shields.io/badge/version-1.119.0-00b894" />
     <img alt="license" src="https://img.shields.io/badge/license-Proprietary-lightgrey" />
   </p>
 </div>
 
 终端客户端只是起点。它把 **AI 助手、持久终端会话、巡检告警、批量运维** 和
-SSH / SFTP / 数据库 / Docker 收进一个窗口，让日常运维从「逐个登录、逐条敲命令」
+SSH / RDP / SFTP / 数据库 / Docker 收进一个窗口，让日常运维从「逐个登录、逐条敲命令」
 变成「**描述目标、审阅执行、看证据收工**」。
 
 > 所有连接与凭据只保存在本机（AES-256-CBC 加密落盘），不上传任何服务器。
@@ -29,6 +29,8 @@ SSH / SFTP / 数据库 / Docker 收进一个窗口，让日常运维从「逐个
 - **跨库迁移不靠人肉**：MySQL → 达梦这类跨类型迁移自动做字段类型映射、分批事务、行数与主键校验；
   映射不了时明确指出是哪一列。
 - **一手打到多台**：命令广播、跨服务器直传（不落本机磁盘）、多机操作台 4 格分屏 + 同步输入。
+- **RDP 远程桌面**：资产类型新增 RDP（默认 3389），支持域账号与端口测试；macOS / Linux 调 FreeRDP，Windows 调系统 mstsc，独立窗口打开，可与 SSH 并行使用。
+- **独立窗口与工作区**：SFTP 文件传输、RDP 远程桌面均使用独立窗口，不占用主窗口标签、不遮挡 SSH；数据库 / 文档 / 全局 AI 各自保留工作区状态与侧栏列表，切换回来不刷新。
 
 ---
 
@@ -154,12 +156,12 @@ AI 自己规划出任务清单、跑 `df -h` 看分区、用 `du` 定位到具�
 
 | | |
 |---|---|
-| <img src="assets/screenshots/01-overview.png" alt="Opsvault 主界面" /> | <img src="assets/screenshots/02-terminal.png" alt="终端与实时状态" /> |
-| **一个窗口装下运维日常**<br>终端 / SSH / SFTP / 数据库 / Docker / AI | **终端 · 实时状态条**<br>打开即采样 CPU / 内存 / 负载 / 全部分区磁盘 |
+| <img src="assets/screenshots/01-overview.png" alt="Opsvault 主界面" /> | <img src="assets/screenshots/02-terminal.png" alt="终端与多标签" /> |
+| **一个窗口装下运维日常**<br>终端 / SSH / SFTP / 数据库 / Docker / AI | **终端与分屏**<br>多标签 · 最多 4 格分屏 · 同步输入 |
 | <img src="assets/screenshots/04-database.png" alt="数据库管理" /> | <img src="assets/screenshots/05-batch-ops.png" alt="批量运维" /> |
-| **数据库**<br>10 种库 · 连上不自动打开库，自己选；支持搜索 | **批量运维**<br>广播 / 公钥下发 / 跨服直传 / 表同步 |
-| <img src="assets/screenshots/06-cross-transfer.png" alt="跨服务器传输" /> | <img src="assets/screenshots/08-themes.png" alt="五套主题" /> |
-| **跨服务器传输**<br>源左目标右，文件不经本机磁盘 | **五套外观**<br>深色 / 浅色 / 霓虹 / **暖色深色** / **柔和浅色**，另可整体缩放字号 |
+| **数据库独立工作区**<br>10 种库 · 侧栏按功能切换 · 切走再返回保留连接与查询状态 | **批量运维**<br>广播 / 公钥下发 / 跨服直传 / 表同步 |
+| <img src="assets/screenshots/06-cross-transfer.png" alt="SFTP 独立窗口" /> | <img src="assets/screenshots/08-themes.png" alt="外观与主题设置" /> |
+| **SFTP 文件传输窗口**<br>独立窗口不占标签 · 传输面板可拖动 · 与 SSH 并行使用 | **五套外观**<br>深色 / 浅色 / 霓虹 / 暖色深色 / 柔和浅色，另可整体缩放字号 |
 
 ---
 
@@ -181,7 +183,6 @@ AI 自己规划出任务清单、跑 `df -h` 看分区、用 `du` 定位到具�
 
 ### 📊 智能监控与告警 —— 不用盯，出事它先知道
 
-- **实时状态条**：打开终端即采样 CPU / 内存 / 负载 / **全部分区磁盘**，数值跳动直观可见
 - **自动巡检**：按间隔巡检所有 SSH 资产，超过阈值自动触发
 - **AI 分析**：告警不只是报数，AI 会分析原因并给出处置建议
 - **多通道推送**：钉钉机器人 / 邮件（SMTP）/ 阿里云短信
@@ -219,13 +220,14 @@ AI 能动手，就得有人管得住。这几条是硬约束，不是提示词�
 | 模块 | 能力 |
 |---|---|
 | **终端** | 本地 shell（Windows 用 PowerShell）· 分屏最多 4 格 · 同步输入 · 命令广播 |
-| **SSH** | 密码/私钥认证 · 跳板隧道 · 断线自动重连 · 实时状态条 · **通过服务器开 SOCKS5 代理拉起浏览器**（访问内网后台） |
+| **SSH** | 密码/私钥认证 · 跳板隧道（多级链）· 断线自动重连 · **通过服务器开 SOCKS5 代理拉起浏览器**（访问内网后台） |
+| **RDP** | Windows 远程桌面 · 默认 3389 · 域名/域账号 · TCP 端口测试 · FreeRDP（macOS/Linux）/ mstsc（Windows）· 独立窗口 |
 | **持久终端会话** | 会话跑在目标机 tmux/screen 里（关窗/断网/重启都不丢）· 侧栏按机器归类 · 重命名 / 分组 / 拖动排序 · 接回或结束远端会话 · 本地与远端同名会话互不干扰 |
-| **SFTP** | 上传/下载/新建目录/删除 · 拖拽上传（**支持整个文件夹**）· 列排序 · 进度与取消 · **跨服务器直传** |
+| **SFTP** | **独立文件传输窗口**（不占标签、不遮挡 SSH）· 上传/下载/新建目录/删除 · 拖拽上传（支持整个文件夹）· 列排序 · 进度与取消 · 传输面板可拖动并记住位置 |
 | **数据库** | MySQL / MariaDB / PostgreSQL / 金仓 / Redis / SQLite / SQL Server / Oracle / **达梦** / ClickHouse · 连上不自动展开库（自己选，支持搜索库名与表名） |
 | **SQL 编辑器** | Monaco · 全方言自动限行 · 结果分页 · 表格内增删改 · **导入 .sql 文件**（正确切分字符串/注释里的分号与 DELIMITER 存储过程）· 多格式导出 |
 | **Docker** | 以标签页打开（可与其他面板并看）· 容器/镜像/卷/网络 · **拉取镜像（带进度）** · **自定义私有仓库** · **Compose 编辑与启停** · 容器内终端与文件管理 · 本地 socket / TCP / SSH 隧道三种连接 |
-| **AI 助手** | 原生工具调用 · 逐条审批 · 计划卡（目标/影响/验证/回滚）· 完成度自检 · 子代理并行 · 后台任务 · 上下文压缩 · 数据库助手 · 防指令注入 |
+| **AI 助手** | 原生工具调用 · 逐条审批 · 计划卡（目标/影响/验证/回滚）· 完成度自检 · 子代理并行 · 后台任务 · 上下文压缩 · 数据库助手 · 防指令注入 · 长命令占用终端时只读检查走独立通道 |
 | **资产源** | 从 **git 仓库或本地文件** 同步资产清单（团队共享配置），支持全部导入格式 |
 | **资产导入导出** | Opsvault JSON / CSV / PuTTY .reg / MobaXterm ini / Xshell .xsh / SecureCRT / Tabby |
 | **安全基线检查** | **25 项只读检测** · 多机并发扫描（逐机进度）· 按等级分级与筛选 · **AI 分析整改方案** · 导出 PDF / Word / CSV |
@@ -255,13 +257,16 @@ AI 能动手，就得有人管得住。这几条是硬约束，不是提示词�
 
 从 **[Releases](../../releases)** 下载：
 
-- **macOS（Apple Silicon）**：`Opsvault-<version>-arm64.dmg`
+- **macOS（Apple Silicon）**：`Opsvault-<version>-Mac-M-series.dmg`
+- **macOS（Intel）**：`Opsvault-<version>-Mac-Intel-series.dmg`
 - **Windows（x64）**：`Opsvault-<version>-win-x64-setup.exe`（安装版）或 `-portable.exe`（免安装）
 
 > ⚠️ 安装包未购买代码签名证书，首次运行系统会拦一下 —— 这是正常现象，不是文件损坏也不是病毒。
 > 详细步骤见 **[安装说明.txt](./安装说明.txt)**。简单说：
 > **Windows** 点「更多信息」→「仍要运行」；**macOS** 在「应用程序」里右键 Opsvault → 打开。
 > 每个版本都在 Release 页公布 SHA-256 供校验。
+>
+> **RDP 说明**：macOS / Linux 使用 FreeRDP（macOS 可执行 `brew install freerdp`）；Windows 使用系统自带远程桌面（mstsc）。
 
 ## 技术栈
 
