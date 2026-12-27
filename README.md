@@ -280,6 +280,21 @@ AI 能动手，就得有人管得住。这几条是硬约束，不是提示词�
 >
 > **应用内更新**：v1.121.0 起，打开「**设置 → 通用 → 检查更新**」即可检查、下载并重启完成替换；应用启动后也会自动检查。GitHub 更新源不可用时自动改用 Gitee 镜像下载，仍会校验安装包哈希。侧边栏不放置更新按钮。
 >
+> **Gitee 镜像的大文件分片**：Gitee Release 单个附件上限 100 MB，因此 Gitee 上的六个安装包按 70 MB 拆为 `.part001`、`.part002` … 全部分片；`.blockmap` 与 `latest*.yml` 直接上传。**应用内更新不需要手工处理**，回退下载会自动逐片下载、校验、合并再验证整包 SHA-512。手工从 Gitee 下载时，请把同一安装包的全部分片放到同一目录，再执行：
+>
+> ```bash
+> # macOS / Linux（以 zip 为例；dmg 与 exe 同理）
+> cat Opsvault-1.121.0-Mac-M-series.zip.part* > Opsvault-1.121.0-Mac-M-series.zip
+> shasum -a 256 Opsvault-1.121.0-Mac-M-series.zip
+> ```
+>
+> ```bat
+> :: Windows（只列两个分片时；若 release 页有更多分片，请按编号全部加入）
+> copy /b Opsvault-1.121.0-win-x64-setup.exe.part001 + Opsvault-1.121.0-win-x64-setup.exe.part002 Opsvault-1.121.0-win-x64-setup.exe
+> ```
+>
+> 合并后的 SHA-256 应与下方“校验安装包完整性”的哈希一致。分片必须全部下载并按编号顺序合并，缺一片或顺序错误都无法通过校验。
+>
 > **RDP 说明**：macOS / Linux 使用 FreeRDP（macOS 可执行 `brew install freerdp`）；Windows 使用系统自带远程桌面（mstsc）。
 
 ## 技术栈
