@@ -5,7 +5,7 @@
   <p>
     <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-3e8bff" />
     <img alt="electron" src="https://img.shields.io/badge/Electron-30-47848f" />
-    <img alt="version" src="https://img.shields.io/badge/version-1.120.0-00b894" />
+    <img alt="version" src="https://img.shields.io/badge/version-1.121.0-00b894" />
     <img alt="license" src="https://img.shields.io/badge/license-Proprietary-lightgrey" />
   </p>
 </div>
@@ -57,6 +57,18 @@ AI 自己规划出任务清单、跑 `df -h` 看分区、用 `du` 定位到具�
 
 执行完给出**结论 + 判定依据 + 风险提示 + 后续建议**：
 哪一步验证了什么、这条命令会不会误删、下一步该改哪个配置，一目了然。
+
+<br>
+
+### 应用内更新：只放在设置里，下载后直接替换
+
+<p align="center">
+  <img src="assets/screenshots/17-update-settings.png" alt="设置 → 通用 → 检查更新" width="900" />
+</p>
+
+更新入口只有「**设置 → 通用 → 检查更新**」，侧边栏保持干净。发现新版本后点一次下载，进度就在这一行显示；
+下载完成点「重启并安装」，macOS 会备份并替换应用后重新打开，Windows 安装版静默安装并自动重启。
+GitHub 连不上时自动改从 Gitee 镜像下载并校验 SHA-512。
 
 <br>
 
@@ -255,7 +267,7 @@ AI 能动手，就得有人管得住。这几条是硬约束，不是提示词�
 
 ## 下载安装
 
-从 **[Releases](../../releases)** 下载：
+从 **[Releases](../../releases)** 下载（GitHub 无法访问时使用 **[Gitee 镜像](https://gitee.com/zhuojiua/Opsvault/releases)**）：
 
 - **macOS（Apple Silicon）**：`Opsvault-<version>-Mac-M-series.dmg`
 - **macOS（Intel）**：`Opsvault-<version>-Mac-Intel-series.dmg`
@@ -265,6 +277,8 @@ AI 能动手，就得有人管得住。这几条是硬约束，不是提示词�
 > 详细步骤见 **[安装说明.txt](./安装说明.txt)**。简单说：
 > **Windows** 点「更多信息」→「仍要运行」；**macOS** 在「应用程序」里右键 Opsvault → 打开。
 > 每个版本都在 Release 页公布 SHA-256 供校验。
+>
+> **应用内更新**：v1.121.0 起，打开「**设置 → 通用 → 检查更新**」即可检查、下载并重启完成替换；应用启动后也会自动检查。GitHub 更新源不可用时自动改用 Gitee 镜像下载，仍会校验安装包哈希。侧边栏不放置更新按钮。
 >
 > **RDP 说明**：macOS / Linux 使用 FreeRDP（macOS 可执行 `brew install freerdp`）；Windows 使用系统自带远程桌面（mstsc）。
 
