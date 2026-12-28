@@ -5,7 +5,7 @@
   <p>
     <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-3e8bff" />
     <img alt="electron" src="https://img.shields.io/badge/Electron-30-47848f" />
-    <img alt="version" src="https://img.shields.io/badge/version-1.123.0-00b894" />
+    <img alt="version" src="https://img.shields.io/badge/version-1.123.1-00b894" />
     <img alt="license" src="https://img.shields.io/badge/license-Proprietary-lightgrey" />
   </p>
 </div>
@@ -298,13 +298,13 @@ AI 能动手，就得有人管得住。这几条是硬约束，不是提示词�
 >
 > ```bash
 > # macOS / Linux（以 zip 为例；dmg 与 exe 同理）
-> cat Opsvault-1.123.0-Mac-M-series.zip.part* > Opsvault-1.123.0-Mac-M-series.zip
-> shasum -a 256 Opsvault-1.123.0-Mac-M-series.zip
+> cat Opsvault-<version>-Mac-M-series.zip.part* > Opsvault-<version>-Mac-M-series.zip
+> shasum -a 256 Opsvault-<version>-Mac-M-series.zip
 > ```
 >
 > ```bat
 > :: Windows（只列两个分片时；若 release 页有更多分片，请按编号全部加入）
-> copy /b Opsvault-1.123.0-win-x64-setup.exe.part001 + Opsvault-1.123.0-win-x64-setup.exe.part002 Opsvault-1.123.0-win-x64-setup.exe
+> copy /b Opsvault-<version>-win-x64-setup.exe.part001 + Opsvault-<version>-win-x64-setup.exe.part002 Opsvault-<version>-win-x64-setup.exe
 > ```
 >
 > 合并后的 SHA-256 应与下方“校验安装包完整性”的哈希一致。分片必须全部下载并按编号顺序合并，缺一片或顺序错误都无法通过校验。

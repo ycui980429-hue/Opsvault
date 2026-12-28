@@ -2,6 +2,46 @@
 
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)：新功能 +0.1.0、修复/样式 +0.0.1、不兼容改动 +1.0.0。
 
+## v1.123.1 — 命令逐条执行，修复子代理拦截与任务停滞
+
+### 改进
+- **终端命令逐条执行**：每次 `run_command` / `run_in_background` 只提交一条 shell 命令，禁止用 `;`、`&&`、`||`、换行或后台 `&` 把多条命令拼成一大段；需要多项结果时拆成多次工具调用，一条一条送进终端、逐条查看输出。单条命令内部的管道 `|` 与 heredoc 保持可用。
+- **系统提示与工具说明同步收紧**：明确要求模型一次只做一件事，不再引导模型合并只读命令；命中多命令串联时，审批门会在执行前直接拒绝并把拆分要求回传给模型，界面显示未执行原因。
+- **子代理跳过原因更准确**：策略跳过与权限拦截统一样式为“被子代理策略跳过（未执行）”，不再误导为需要用户点击确认。
+
+### 修复
+- **只读子代理不再被严格白名单误伤**：补充 `sleep`、`pgrep`、`pidof`、`pstree` 等只读调查命令，并修复 `date '+%F %T'` 等带空格引号参数被错误拆分的问题。截图中的目录、PHP 文件统计、Webshell 扫描与限速轮询现在可以按单条命令正常执行。
+- **修复命令末尾 `exit 0` 导致的任务停滞与终端退出**：模型若仍输出 `exit` / `exec`，执行器会自动把它隔离在子 shell 内，外层终端保持存活并正常收集输出与退出码；fish 使用子 fish 隔离。系统提示同时禁止再追加 `exit 0`、`exit` 或 `exec`。
+- **修复安装包误带构建缓存**：排除 `.cache` 目录，安装包体积恢复正常，并加入产物检查防止缓存与发布分片再次被打进应用。
+- **修复流式/退出链路细节**：补齐子代理拒绝事件透传与相关界面文案，避免真实原因落入“需要用户确认”。
+
+### 验证
+- Agent 回归 **2347 项断言**全部通过，覆盖单命令策略、子代理权限与多命令拒绝回灌。
+- 渲染层 TypeScript 类型检查、RAG 回归 31 组、迁移回归 24 项、依赖归属检查全部通过。
+- 真实 bash / zsh PTY 验证：`echo BEFORE_EXIT; exit 0` 快速返回退出码 0，外层 shell 保持存活。
+- macOS Apple Silicon、Intel 与 Windows x64 安装包均在本地构建成功；Intel 包内 `node-pty` / `better-sqlite3` 架构校验为 x86_64；安装包 asar 不含 `.cache` 与 `dmdb`。
+
+### 安装提示
+- macOS 与 Windows 安装包均未签名，首次打开会触发系统提示；按 DEPLOY.md 选择“仍要运行/打开”即可。
+- Windows 提供安装版与便携版；macOS 提供 Apple Silicon（M 系列）与 Intel 两个版本。
+
+### SHA-256
+| 产物 | 字节 | SHA-256 |
+|---|---:|---|
+| Opsvault-1.123.1-Mac-M-series.dmg | 111068798 | `585ea5c2305e3eb54c4e9287bfc32de4b8cfc67072417aed9851937febb63631` |
+| Opsvault-1.123.1-Mac-M-series.dmg.blockmap | 118051 | `c22293492e364df341d1ff8a99fc5af1ce5d8ae855e13e713feab02fdd652b37` |
+| Opsvault-1.123.1-Mac-M-series.zip | 119219887 | `d199a8ff09b580cfc85e0f1d6587785e75ba60bfb0a48b0dcf1bf9ece60e7613` |
+| Opsvault-1.123.1-Mac-M-series.zip.blockmap | 124272 | `9e08aff47f26218f784741a73c657e50bc3c78f57872e1c8be1c8eba3b4e6d9b` |
+| Opsvault-1.123.1-Mac-Intel-series.dmg | 116767521 | `1cf03da2547b1eb6d6c77f905aaac46ef94d3f89b98d93fb4a8119ef83addd1b` |
+| Opsvault-1.123.1-Mac-Intel-series.dmg.blockmap | 122412 | `f4dfdbae508cf0e8ba6717a2bcdcb146f2591c45b760b6f39c12238e758736b7` |
+| Opsvault-1.123.1-Mac-Intel-series.zip | 125848961 | `b12f2f88485ed517704dc400c5699b7e830db1f3cb26cbc22fdeb2e4eb4e3ad4` |
+| Opsvault-1.123.1-Mac-Intel-series.zip.blockmap | 131052 | `8b3477ccca6020b451f503a5348c8d90af2c3038aa195c043b97537b3ea9e0a8` |
+| Opsvault-1.123.1-win-x64-setup.exe | 102072594 | `ee157f390b90caf82ea513f7725fd0c0cf446042ca4c8d1f165510ac4ace7576` |
+| Opsvault-1.123.1-win-x64-setup.exe.blockmap | 107526 | `d786ef20fafcda9164fc2699b772969469e027efec815098d51aeca97824f53e` |
+| Opsvault-1.123.1-win-x64-portable.exe | 101816732 | `686911eb7ed656a110b3ad012dfe2d907a9c4155a231ae41ca5ee7b8810902a9` |
+| latest-mac.yml | 541 | `6abacfdb1e9edf9fe58f019e8235b732272c1fb31b8a018bd38e5717dc58a2bf` |
+| latest.yml | 367 | `891dda8d24a85223252a12bffec57a625f1dd44f0b60ed586e2e93b6cf37192c` |
+
 ## v1.123.0 — 本地 RAG、原生 SFTP 与全局 AI 体验
 
 ### 新增
