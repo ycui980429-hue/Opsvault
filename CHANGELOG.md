@@ -2,6 +2,46 @@
 
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)：新功能 +0.1.0、修复/样式 +0.0.1、不兼容改动 +1.0.0。
 
+## v1.123.0 — 本地 RAG、原生 SFTP 与全局 AI 体验
+
+### 新增
+- **本地知识检索（RAG）**：独立 rag.db、FTS5 trigram + 中文短词兜底、结构化切块、增量更新、来源同步与 [K#] 引用。
+- **可选语义混合检索**：OpenAI 兼容 /embeddings 与 Ollama /api/embed，支持 RRF 融合、模型切换与回滚、自动降级到关键词。
+- **知识检索设置页**：文档导入/删除/重建、检索测试、Embedding 配置与连接测试、进度/降级状态和本地召回调试。
+- **全局 AI 原生服务器访问与文件传输**：新增 list_assets、remote_list_files、download_remote_file、upload_remote_file，复用已保存资产凭据与 SFTP/跳板机配置；拦截 sshpass/scp 等 shell 自登录路径。
+- **会话搜索样式重做**：常驻圆角搜索条、聚焦反馈、快捷键提示、实时筛选与清除按钮。
+
+### 修复
+- Runbook 数据目录统一到 userData，避免编译后误读写工作目录。
+- 修复侧栏 Portal 下圆角变量缺失导致搜索框与按钮成直角的问题。
+
+### 验证
+- 渲染层 TypeScript 类型检查通过。
+- Agent 回归 2299 项断言通过；RAG 专项回归 31 组通过；迁移回归 24 项通过；依赖归属检查通过。
+- 真 Electron + CDP 完成搜索与 RAG 设置页交互/布局验证。
+- Apple Silicon、Intel 与 Windows x64 安装产物均在本机构建成功。
+
+### 安装提示
+- macOS 与 Windows 安装包均未签名，首次打开会触发系统提示；按 DEPLOY.md 选择“仍要运行/打开”即可。
+- Windows 提供安装版与便携版；macOS 提供 Apple Silicon（M 系列）与 Intel 两个版本。
+
+### SHA-256
+| 产物 | 字节 | SHA-256 |
+|---|---:|---|
+| Opsvault-1.123.0-Mac-M-series.dmg | 114975451 | `d41b22ef3c54719637eabc98a04485ba272385d1e48adf9fa80385f537bd83ee` |
+| Opsvault-1.123.0-Mac-M-series.dmg.blockmap | 120577 | `53ea7baa0c174dab33ea8bd5e133ada4650f2f194db8338536c425b893c67161` |
+| Opsvault-1.123.0-Mac-M-series.zip | 123237160 | `c8322e1cc4b28590d1a607277a14677f2ac2bab86cbcc247bf28da2a3de97654` |
+| Opsvault-1.123.0-Mac-M-series.zip.blockmap | 129283 | `21390063872d834a34220a1c01fe7d489d4dec23c6f05e152d4d6aa17ca5fea8` |
+| Opsvault-1.123.0-Mac-Intel-series.dmg | 120693504 | `52e5645eb6aad9b53365647f9e33ddc185fe538eff183510d03a87767943e66d` |
+| Opsvault-1.123.0-Mac-Intel-series.dmg.blockmap | 128287 | `e7c386758563989cbb82434fc068872815a30472f85d6dc31ffae0842adee139` |
+| Opsvault-1.123.0-Mac-Intel-series.zip | 129868451 | `0469eca4771509f6610a0d28f7ae596cefc78d8965e013523a0d6803e3d47af5` |
+| Opsvault-1.123.0-Mac-Intel-series.zip.blockmap | 134428 | `00a3c4745bc7f90071a64c2db25213ef16d1ed6c3a660155b6d94eb51f039aa0` |
+| Opsvault-1.123.0-win-x64-setup.exe | 105654272 | `c2fcee16ee5da286a639663843503471647f897ea958049b4726e6834a4d4bae` |
+| Opsvault-1.123.0-win-x64-setup.exe.blockmap | 112421 | `8321b361d43fbe5a6ba3965acc516c53940414860a9899933cf0e8d4e0714def` |
+| Opsvault-1.123.0-win-x64-portable.exe | 105398412 | `a5ffb3eac06f6e2f8cbd60c0f9e5a9e03d6fc9ab1f82ab3421ff854fb47f6904` |
+| latest-mac.yml | 865 | `4c2f8842617067cc0ec2e6ecf4788e7fdb2ebf3c61971578a0cc285ee6d0a06e` |
+| latest.yml | 367 | `a99b0263eb0060e014356b40366ee40f43b18b59ee03941b1cd53adf89b5dc5a` |
+
 ## v1.122.1 — 修复重装后已删除的旧资产重新出现
 
 ### 修复
@@ -858,7 +898,7 @@ win-setup  {setup}
 win-port   {port}
 ```
 
-## 安装提示
+### 安装提示
 
 包**没有代码签名**：Windows 点「更多信息」→「仍要运行」；macOS 右键 App →「打开」，
 或 `xattr -dr com.apple.quarantine /Applications/Opsvault.app`。
@@ -2108,7 +2148,7 @@ MySQL 把第一列当主键、SQL Server 要 `@pN` 占位符、SQLite 的 `rowid
 
 **回归脚本不再依赖你的磁盘配置。** 之前 `createRun` 会从 `models.json` 读子代理设置，你把子代理关掉后，回归里所有子代理用例会全失败、且报错完全看不出原因（表现为"子代理根本没启动"）。现在测试里钉死配置值。
 
-## 验证
+### 验证
 
 - `npm run test:agent` **277 项断言**（新增 12 项：管道检测 6 组 + 真跑 bash 验证失败管道得非 0）
 - `db-regression` 13 项
