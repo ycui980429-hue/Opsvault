@@ -5,7 +5,7 @@
   <p>
     <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-3e8bff" />
     <img alt="electron" src="https://img.shields.io/badge/Electron-30-47848f" />
-    <img alt="version" src="https://img.shields.io/badge/version-1.121.0-00b894" />
+    <img alt="version" src="https://img.shields.io/badge/version-1.122.0-00b894" />
     <img alt="license" src="https://img.shields.io/badge/license-Proprietary-lightgrey" />
   </p>
 </div>
@@ -57,6 +57,19 @@ AI 自己规划出任务清单、跑 `df -h` 看分区、用 `du` 定位到具�
 
 执行完给出**结论 + 判定依据 + 风险提示 + 后续建议**：
 哪一步验证了什么、这条命令会不会误删、下一步该改哪个配置，一目了然。
+
+<br>
+
+### MongoDB：原生文档浏览，不是硬套 SQL 表格
+
+<p align="center">
+  <img src="assets/screenshots/18-mongodb-browser.png" alt="MongoDB 文档浏览器：库与集合、JSON 筛选、文档表格" width="900" />
+</p>
+
+v1.122.0 新增 **MongoDB 数据库资产**与独立文档浏览器：支持无认证实例、账号密码、`mongodb://` / `mongodb+srv://` 与 SSH 隧道。
+左侧按库筛选集合，右侧用 JSON `filter` / `sort` / `projection` 查询并分页；新增、编辑、按 `_id` 精确删除都以 **Extended JSON** 往返，
+不会把 `Int64`、`Decimal128`、`ObjectId`、日期或二进制字段降级成普通字符串。聚合管道只读分析，始终阻止 `$out` / `$merge`；
+只读资产在界面隐藏写入口，主进程也拒绝所有写入命令。
 
 <br>
 
@@ -171,7 +184,7 @@ GitHub 连不上时自动改从 Gitee 镜像下载并校验 SHA-512。
 | <img src="assets/screenshots/01-overview.png" alt="Opsvault 主界面" /> | <img src="assets/screenshots/02-terminal.png" alt="终端与多标签" /> |
 | **一个窗口装下运维日常**<br>终端 / SSH / SFTP / 数据库 / Docker / AI | **终端与分屏**<br>多标签 · 最多 4 格分屏 · 同步输入 |
 | <img src="assets/screenshots/04-database.png" alt="数据库管理" /> | <img src="assets/screenshots/05-batch-ops.png" alt="批量运维" /> |
-| **数据库独立工作区**<br>10 种库 · 侧栏按功能切换 · 切走再返回保留连接与查询状态 | **批量运维**<br>广播 / 公钥下发 / 跨服直传 / 表同步 |
+| **数据库独立工作区**<br>11 种库 · 新增 MongoDB 原生文档浏览器 · 切走再返回保留连接与查询状态 | **批量运维**<br>广播 / 公钥下发 / 跨服直传 / 表同步 |
 | <img src="assets/screenshots/06-cross-transfer.png" alt="SFTP 独立窗口" /> | <img src="assets/screenshots/08-themes.png" alt="外观与主题设置" /> |
 | **SFTP 文件传输窗口**<br>独立窗口不占标签 · 传输面板可拖动 · 与 SSH 并行使用 | **五套外观**<br>深色 / 浅色 / 霓虹 / 暖色深色 / 柔和浅色 / 深海蓝 / 森绿 / 暮紫，另可整体缩放字号 |
 
@@ -190,7 +203,7 @@ GitHub 连不上时自动改从 Gitee 镜像下载并校验 SHA-512。
 - **子代理**：大范围排查外包出去，独立上下文、只回传结论，可并行、可中断、可看到它在做什么
 - **主动提问**：遇到歧义会暂停问你（支持选项、多选、自定义输入），而不是自己瞎猜
 - **上下文压缩**：长任务接近窗口上限时自动摘要旧历史、保留最近原文，不会中途撞墙
-- **数据库助手**：连上库后直接用自然语言查询/改数据，读写分级（只读 SQL 直接执行，写操作需确认）
+- **数据库助手**：连上库后直接用自然语言查询/改数据，读写分级（只读 SQL 直接执行，写操作需确认）；MongoDB 支持只读 JSON `find` / `aggregate` 查询
 - **IM 接入**：微信（iLink 扫码绑定）/ 钉钉 / 飞书 / 企微 / QQ 里发消息就能查资产、看状态
 
 ### 📊 智能监控与告警 —— 不用盯，出事它先知道
@@ -236,7 +249,8 @@ AI 能动手，就得有人管得住。这几条是硬约束，不是提示词�
 | **RDP** | Windows 远程桌面 · 默认 3389 · 域名/域账号 · TCP 端口测试 · FreeRDP（macOS/Linux）/ mstsc（Windows）· 独立窗口 |
 | **持久终端会话** | 会话跑在目标机 tmux/screen 里（关窗/断网/重启都不丢）· 侧栏按机器归类 · 重命名 / 分组 / 拖动排序 · 接回或结束远端会话 · 本地与远端同名会话互不干扰 |
 | **SFTP** | **独立文件传输窗口**（不占标签、不遮挡 SSH）· 上传/下载/新建目录/删除 · 拖拽上传（支持整个文件夹）· 列排序 · 进度与取消 · 传输面板可拖动并记住位置 |
-| **数据库** | MySQL / MariaDB / PostgreSQL / 金仓 / Redis / SQLite / SQL Server / Oracle / **达梦** / ClickHouse · 连上不自动展开库（自己选，支持搜索库名与表名） |
+| **数据库** | MySQL / MariaDB / PostgreSQL / 金仓 / Redis / **MongoDB** / SQLite / SQL Server / Oracle / **达梦** / ClickHouse · 连上不自动展开库（自己选，支持搜索库名与表名） |
+| **MongoDB 文档浏览器** | 官方 Node.js 驱动 · 主机端口 / `mongodb://` / `mongodb+srv://` · 无认证或账号密码 · SSH 隧道 · 只读资产主进程强制拦截 · 库与集合筛选/新建集合 · JSON 筛选/排序/投影/分页 · Extended JSON 新增/编辑/按 `_id` 删除（保持 Long/Decimal128/ObjectId/Date/Binary 类型）· 只读聚合阻止 `$out`/`$merge` |
 | **SQL 编辑器** | Monaco · 全方言自动限行 · 结果分页 · 表格内增删改 · **导入 .sql 文件**（正确切分字符串/注释里的分号与 DELIMITER 存储过程）· 多格式导出 |
 | **Docker** | 以标签页打开（可与其他面板并看）· 容器/镜像/卷/网络 · **拉取镜像（带进度）** · **自定义私有仓库** · **Compose 编辑与启停** · 容器内终端与文件管理 · 本地 socket / TCP / SSH 隧道三种连接 |
 | **AI 助手** | 原生工具调用 · 逐条审批 · 计划卡（目标/影响/验证/回滚）· 完成度自检 · 子代理并行 · 后台任务 · 上下文压缩 · 数据库助手 · 防指令注入 · 长命令占用终端时只读检查走独立通道 |
@@ -284,13 +298,13 @@ AI 能动手，就得有人管得住。这几条是硬约束，不是提示词�
 >
 > ```bash
 > # macOS / Linux（以 zip 为例；dmg 与 exe 同理）
-> cat Opsvault-1.121.0-Mac-M-series.zip.part* > Opsvault-1.121.0-Mac-M-series.zip
-> shasum -a 256 Opsvault-1.121.0-Mac-M-series.zip
+> cat Opsvault-1.122.0-Mac-M-series.zip.part* > Opsvault-1.122.0-Mac-M-series.zip
+> shasum -a 256 Opsvault-1.122.0-Mac-M-series.zip
 > ```
 >
 > ```bat
 > :: Windows（只列两个分片时；若 release 页有更多分片，请按编号全部加入）
-> copy /b Opsvault-1.121.0-win-x64-setup.exe.part001 + Opsvault-1.121.0-win-x64-setup.exe.part002 Opsvault-1.121.0-win-x64-setup.exe
+> copy /b Opsvault-1.122.0-win-x64-setup.exe.part001 + Opsvault-1.122.0-win-x64-setup.exe.part002 Opsvault-1.122.0-win-x64-setup.exe
 > ```
 >
 > 合并后的 SHA-256 应与下方“校验安装包完整性”的哈希一致。分片必须全部下载并按编号顺序合并，缺一片或顺序错误都无法通过校验。
