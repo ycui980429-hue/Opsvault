@@ -2,6 +2,40 @@
 
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)：新功能 +0.1.0、修复/样式 +0.0.1、不兼容改动 +1.0.0。
 
+## v1.124.2 — 修复数据库/全局 AI 搜索与搜索遮罩层级
+
+## 修复
+- **数据库界面搜索恢复可用**：全局搜索浮层提升到数据库 / 文档 / 全局 AI 整页之上（`var(--z-modal)`），快捷键触发后搜索框完整显示，可输入、命中并打开数据库资产。
+- **搜索结果可正确切换页面**：在数据库 / 文档 / 全局 AI 整页里搜索到 SSH 终端资产时，会先退出整页，再切到对应终端标签，不再出现“终端在底下打开但界面没反应”。
+- **全局 AI 搜索快捷键修复**：按 `⌘K` / `Ctrl K` 时若会话侧栏被隐藏，会先自动展开侧栏，等布局完成后再聚焦并全选搜索框；同时按物理键位识别，避免输入法/大小写影响触发。
+- **修复快捷键搜索只剩变暗**：浮层不再被整页盖住，搜索面板可正常交互；按 Esc 关闭后遮罩与浮层彻底移除，不残留变暗状态。
+
+## 验证
+- Agent 回归 **2547 项断言**、完整 CI（类型检查 / RAG 31 组 / 迁移 24 项 / 死导出门禁 / 依赖检查）全部通过。
+- 真实 Electron + CDP 验证：数据库页 `⌘F` 浮层层级、命中区域、输入过滤与 Esc 关闭；全局 AI 隐藏侧栏时 `⌘K` 自动展开并聚焦、输入即时过滤会话。
+- Apple Silicon、Intel 与 Windows x64 安装产物均在本机构建成功；安装包不含 `.cache` 与 `dmdb`。
+
+## 安装提示
+- macOS 与 Windows 安装包均未签名，首次打开会触发系统提示；按 DEPLOY.md 选择“仍要运行/打开”即可。
+- Windows 提供安装版与便携版；macOS 提供 Apple Silicon（M 系列）与 Intel 两个版本。
+
+## SHA-256
+| 产物 | 字节 | SHA-256 |
+|---|---:|---|
+| Opsvault-1.124.2-Mac-M-series.dmg | 111163739 | `fbdfe5d4cdf80d41047dfd61dc9b1e96ce464b56a80573132b406a859c97e6e6` |
+| Opsvault-1.124.2-Mac-M-series.dmg.blockmap | 117917 | `28b7cc441fdafe6245a67efde8e9f8de9c74067337a828b358222c9d229f06c3` |
+| Opsvault-1.124.2-Mac-M-series.zip | 119304305 | `7ab52ed5a756d126f21bb70529732c7080bc46f9b62d025df47eba859cc33c77` |
+| Opsvault-1.124.2-Mac-M-series.zip.blockmap | 124052 | `b0dd2034ff21d81a667df2244701dc2ffb76e5f50dcc52c1f1f95a8f15e30db1` |
+| Opsvault-1.124.2-Mac-Intel-series.dmg | 117714517 | `a53b438f57f2fa4187ff7a0f6cfd1d23f230550807a52455d84555eb08541e83` |
+| Opsvault-1.124.2-Mac-Intel-series.dmg.blockmap | 122611 | `395843f96ff10ec42ccbcee8b7a50821d1a214d07886ddb4521ee92e03467411` |
+| Opsvault-1.124.2-Mac-Intel-series.zip | 126827117 | `807e63ecbbb7511f9384189a9ac3eefd363f8e59b91143291eea0b4939b92cfc` |
+| Opsvault-1.124.2-Mac-Intel-series.zip.blockmap | 132093 | `e3ebb5acd47622e597889f92998207b3687294c4103ea4c9852c92d2fbb9e82a` |
+| Opsvault-1.124.2-win-x64-setup.exe | 102135829 | `c0339f55c73a395ce1afbef223bfe3fbe0524ca593efe92be4ac18d1afa99fb7` |
+| Opsvault-1.124.2-win-x64-setup.exe.blockmap | 108957 | `44f7ececa132253003842ea884e2d0fcdc3d3a658c2415b89fe126427ecc9fe3` |
+| Opsvault-1.124.2-win-x64-portable.exe | 101879976 | `2fd5450ef2d1ffb46c89ef68ec40a68cbfbfaa237010f4eca024ab8e997ba040` |
+| latest-mac.yml | 541 | `82b71e67c69ab55cf97bc404be430b11e3c5bc9a1f40588b2c657932f829f2a9` |
+| latest.yml | 367 | `9fbed93a755e20d35235164c9ad773272fdb0fb90e6ba388b1fe7923334353f1` |
+
 ## v1.124.1 — SQL 独立查询页、终端全屏恢复与累计更新
 
 ## 本次修复
