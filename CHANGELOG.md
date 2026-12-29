@@ -2,6 +2,54 @@
 
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)：新功能 +0.1.0、修复/样式 +0.0.1、不兼容改动 +1.0.0。
 
+## v1.124.1 — SQL 独立查询页、终端全屏恢复与累计更新
+
+## 本次修复
+- **SQL 查询独立页面**：数据库工作区拆成「表数据」与「SQL 查询」两个独立页签；SQL 编辑器与查询结果不再挤在表浏览页面底部，也不再覆盖原表数据。两页各自保存结果，切换不丢输入。
+- **修复 SQL 编辑器选中/光标异常**：移除 `.monaco-editor` 根节点的额外 padding、取消写死的容器 `minHeight`，并修正受控值回写可能把旧内容覆盖回编辑器导致光标跳动的问题；界面缩放后自动重新测量布局。
+- **修复 htop 退出/断线重连乱屏与滚轮乱码**：断线时主动退出 alternate screen，并关闭鼠标上报、bracketed paste、application cursor 等全屏程序模式；断开提示不再叠在 htop 画面上，重连后滚轮不再向 shell 发送鼠标序列。
+
+## 累计包含的 v1.124.0 更新
+- **AI 内核重构**：失败分类重试与退避、上下文超限先压缩、工具超时与结果裁剪、网页工具、检查点续跑、会话主进程副本、事件回放、插件 AI 工具与死导出门禁。
+- **数据库可靠性**：SSH 隧道本地 TCP 桥修复连接被拒绝；查询结果默认「全部」不再强制 100 行；修复查询结果 CSV/JSON/SQL 导出报 `result 表不存在`；JSON_ARRAYAGG 等对象值正确显示为 JSON 而非 `[object Object]`；CSV/XLSX 对象值导出为 JSON。
+- **数据库专项验证**：37 项真实 Electron 数据库回归通过（查询行数、导出、事务、主键定位、键集分页等）。
+
+## 验证
+- Agent 回归 **2543 项断言**通过；隧道/UI/终端专项回归 **62 项断言**通过；RAG 31 组、迁移 24 项、类型检查、死导出门禁、依赖检查全部通过。
+- 真实 Electron + CDP 验证 SQL 独立页签、Monaco 输入/执行/切换持久化与光标几何。
+- Apple Silicon、Intel 与 Windows x64 安装产物均在本机构建成功；Intel 包内原生模块为 x86_64；安装包不含 `.cache` 与 `dmdb`。
+
+## 安装提示
+- macOS 与 Windows 安装包均未签名，首次打开会触发系统提示；按 DEPLOY.md 选择“仍要运行/打开”即可。
+- Windows 提供安装版与便携版；macOS 提供 Apple Silicon（M 系列）与 Intel 两个版本。
+
+## SHA-256
+| 产物 | 字节 | SHA-256 |
+|---|---:|---|
+| Opsvault-1.124.1-Mac-M-series.dmg | 111117638 | `a5014e55930eb5e307e9d620259a598562b910214ca209f1959b5f3bd6688250` |
+| Opsvault-1.124.1-Mac-M-series.dmg.blockmap | 117934 | `1122350b79ba8ae259a7ea1dca7c766f0f7c8a6ee295354eead97738944ecd6a` |
+| Opsvault-1.124.1-Mac-M-series.zip | 119303688 | `30b0f809e4a0ce229ae0afa794da83be2a11488e3f16a55b4d7c039d8f1519d9` |
+| Opsvault-1.124.1-Mac-M-series.zip.blockmap | 124486 | `7bbd0eacb22b6f181e272353d9c85b0be08d58c6afa9406cec408b8976014a58` |
+| Opsvault-1.124.1-Mac-Intel-series.dmg | 117696849 | `561337128ae6e78e765258f8a56c45230700fbf2e4a17e5504123abf3b5a2b2f` |
+| Opsvault-1.124.1-Mac-Intel-series.dmg.blockmap | 123782 | `5e1297e6a704d1e49fe399108088019b9caf4264e8e1507c8a3a636b03d026ab` |
+| Opsvault-1.124.1-Mac-Intel-series.zip | 126826497 | `01086d977a6c54e26f2e1040fb3cd37ca291601dfbc6566f52d9890c9aca3f51` |
+| Opsvault-1.124.1-Mac-Intel-series.zip.blockmap | 132310 | `940993374c3b6f8db6bb3e720096f9b5af2c87186555889ff0999f7831afb306` |
+| Opsvault-1.124.1-win-x64-setup.exe | 102133921 | `d3949e00393922a107cdc2b68836392100255509bc2dde58cb0084b2b81fa752` |
+| Opsvault-1.124.1-win-x64-setup.exe.blockmap | 108546 | `2de4ac7a487a10ef7f845c1219df22d033141dd63d2f1361a38ed6aa15368182` |
+| Opsvault-1.124.1-win-x64-portable.exe | 101878060 | `837bbeaaecb54132af507f4cae949c99957107aa9501722d19f764de0e983a3e` |
+| latest-mac.yml | 541 | `961c27fcf4029595ebf3745700b1208ade85123075fd3fe1fbc30b649b07d8d2` |
+| latest.yml | 367 | `1896d9a93c6e80626f3e16f4b73d61dabf01529f5cbf3b07b04baa20fcdfc6a3` |
+
+
+## v1.124.0 — AI 内核重构与数据库可靠性
+
+### 新增
+- AI 请求失败分类与退避重试、上下文超限先压缩、工具超时与结果裁剪、网页工具、检查点续跑、会话主进程副本、事件回放与插件 AI 工具。
+- 新增死导出门禁并接入 CI。
+
+### 修复
+- 数据库 SSH 隧道改为本地 loopback TCP 桥；查询结果默认全部、修复查询导出与 JSON 单元格显示。
+
 ## v1.123.1 — 命令逐条执行，修复子代理拦截与任务停滞
 
 ### 改进
