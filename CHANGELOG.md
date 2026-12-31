@@ -2,6 +2,61 @@
 
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)：新功能 +0.1.0、修复/样式 +0.0.1、不兼容改动 +1.0.0。
 
+## v1.126.0 — 项目流水线 MCP 接入与数据库/SFTP 修复
+
+## 新增
+- **项目流水线 MCP 接入**：设置页可直接选择 Opsvault 已配置的 MCP 服务器（复用 URL / Token / Headers，支持 streamable-http 与 stdio），也可手动配置地址与加密 Token、工作空间 SID。
+- 通过 MCP `todo_list` 读取待办，`flow_query` 读取正文/字段/节点，`file_read` 读取附件元数据；任务中心可查看内容，并选择资产交给 AI 只读分析或逐项确认执行。
+
+## 修复
+- 补全达梦 DM8 的 SSH 隧道连接：通过本地 TCP 桥端口调用 dmdb，并正确清理会话、桥与隧道。
+- 数据库新建/编辑默认端口按资产类型和数据库类型取值（MySQL 3306、达梦 5236 等），不再沿用 SSH 的 22。
+- 区分 SSH 隧道失败原因：转发策略禁止、目标库不可达、服务器资源不足分别给出对应排查建议；数据库表单标注隧道模式按 SSH 服务器视角填写主机/端口。
+- SFTP 下载遇到远端 Permission denied 时给出可操作提示（当前账号、远端路径、处理方式），下载失败后清理本地空文件/半截文件。
+- 修复资产列表拖拽高亮状态残留：仅内部资产拖拽点亮列表，并在 dragend/drop/blur 时全局清理。
+
+## 验证
+- Agent 回归 2555 项、SSH 隧道回归 107 项、项目流水线插件回归 80 项、SFTP 回归 63 项及端到端 20 项、完整 CI 全部通过。
+- 真实 Electron 验证 MCP 服务器选择、Token 复用、待办/正文/附件展示与 AI 窗口预填；Apple Silicon、Intel 与 Windows x64 安装产物构建成功，安装包不含 `.cache` 与 `dmdb`。
+
+## 安装提示
+- macOS 与 Windows 安装包均未签名，首次打开会触发系统提示；按 DEPLOY.md 选择“仍要运行/打开”即可。
+- Windows 提供安装版与便携版；macOS 提供 Apple Silicon（M 系列）与 Intel 两个版本。
+
+## SHA-256
+| 产物 | 字节 | SHA-256 |
+|---|---:|---|
+| Opsvault-1.126.0-Mac-M-series.dmg | 111122307 | `0e95aef49587c5e944bab34c8d3d5f4d34afabbef54b816d02eec893c7992950` |
+| Opsvault-1.126.0-Mac-M-series.dmg.blockmap | 117522 | `70097e40c258a2e2cf0759b09b2883ea72628c0eace18c4782f571c7d3172c9e` |
+| Opsvault-1.126.0-Mac-M-series.zip | 119416418 | `5ab8494f8cc7b79d0b968d20834ebc1c1bd7b0cc0c6f27129b567837389a33f7` |
+| Opsvault-1.126.0-Mac-M-series.zip.blockmap | 124687 | `4de3c8e08e825910f2936ed674686cc89b2ba304688e44570382b8dd96021133` |
+| Opsvault-1.126.0-Mac-Intel-series.dmg | 117660772 | `64c3b6de34cb82a7ea266a61fddc6526369bfbe45918245fc3700446f07081ab` |
+| Opsvault-1.126.0-Mac-Intel-series.dmg.blockmap | 121942 | `d5638c1a19f85c9ebabb915af7de98eee86a20879ca45bca6191c0a43b8edd50` |
+| Opsvault-1.126.0-Mac-Intel-series.zip | 126939257 | `1c60a4981f3add280deb3856fb69895940cb3cef49da752beaa27d42e2af4ba7` |
+| Opsvault-1.126.0-Mac-Intel-series.zip.blockmap | 132429 | `36836d47a095c41d69eb91f779dbfe48add1469809e6b4668b68d9cf393b06fc` |
+| Opsvault-1.126.0-win-x64-setup.exe | 102194661 | `923a496b1720e0aa7c0abd6a1139dbab54c3037b444c4c05073aaf2ecb31e72f` |
+| Opsvault-1.126.0-win-x64-setup.exe.blockmap | 108610 | `788936ffcca5d878651ad3d024019f963836d2c37783bfcaaf0c5c3d369ea951` |
+| Opsvault-1.126.0-win-x64-portable.exe | 101938903 | `25278f865a43936273299261548bf972c66ace3a879b7ef8c3505759ea9d3ccf` |
+| latest-mac.yml | 541 | `b31f46c6aacd6ee347e13a7bb3ee5ef674a91a1bc932e9444c5e85f499d1c68f` |
+| latest.yml | 367 | `3d2d1419cf2add8f5c251ad162722b2c7d8fd468357e661ec9e3b8f94661f871` |
+
+
+## v1.125.0 — 项目流水线任务中心与 AI 确认执行
+
+### 新增
+- 内置「项目流水线」插件：任务收件箱、环境诊断、运行详情/事件流、G1/G2/G3 人工门操作。
+- 任务中心支持手工新建任务、聚合 `wf` 任务、选择 SSH/本机资产、只读分析或逐项确认执行，并打开预填上下文的 AI 执行窗口。
+- 执行记录持久化到 `userData/pipeline-plugin/executions.json`，记录资产、模式、终端、AI Run 与结果状态。
+- 终端/数据库 AI 权限选择器增加「逐项确认」档位显示。
+
+### 修复
+- AI 续跑检查点按资产与数据库上下文隔离；旧版本无归属检查点仅保留在全局 AI，不再出现在新机器的终端 AI。
+- 流水线执行窗口不显示无关的历史续跑提示。
+
+### 验证
+- Agent 回归 2553 项、项目流水线插件回归 55 项及完整 CI 通过。
+- 真实 Electron + CDP 验证任务创建、资产选择、确认提示、AI 窗口预填、逐项确认模式与检查点隔离。
+
 ## v1.124.2 — 修复数据库/全局 AI 搜索与搜索遮罩层级
 
 ## 修复
